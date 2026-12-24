@@ -44,6 +44,7 @@ Copy-Item data\profil.endustri.example.md data\profil.md      # sonra düzenle
 Havuz boşsa tur yapılamaz. Kaynaklar:
 
 ```powershell
+.venv\Scripts\python -m stajbot import-csv data\sirketler.endustri.csv   # hazır liste: 770 üretici (TAYSAD + Çerkezköy OSB)
 .venv\Scripts\python -m stajbot import-csv liste.csv            # kendi listen (OSB rehberi, İSO 500, okul listesi)
 .venv\Scripts\python -m stajbot collect --source google_places  # profilin sorgularıyla (API anahtarı gerekir)
 .venv\Scripts\python -m stajbot collect --source argem          # Ar-Ge merkezleri (büyük üreticiler)

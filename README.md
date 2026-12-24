@@ -219,7 +219,7 @@ Sistemin alana göre değişen her şeyi tek bir klasörde durur: `stajbot/profi
 
 Bir profil şunları tanımlar: anahtar kelime ve sektör sözlüğü, şablon seçim kuralları, mail şablonları, konu satırı, LLM talimatı, Google Places sorguları ve kariyer sayfasında aranan ilan deseni.
 
-**Başka biri için kurulum:** repoyu ayrı bir klasöre klonla; kendi `.env` dosyasını (`DOMAIN_PROFILE`, kendi Gmail hesabı, `USER_STATUS`, `TARGET_ROLES`, `TARGET_CITIES`), kendi `data/profil.md` dosyasını (örnek: `data/profil.endustri.example.md`) ve kendi CV'sini koy. Veritabanı (`data/stajbot.db`) kişiye özeldir, paylaşılmaz. `data/sirketler.csv` yazılım şirketleri listesidir; başka alan için kendi listeni `import-csv` ile al.
+**Başka biri için kurulum:** repoyu ayrı bir klasöre klonla; kendi `.env` dosyasını (`DOMAIN_PROFILE`, kendi Gmail hesabı, `USER_STATUS`, `TARGET_ROLES`, `TARGET_CITIES`), kendi `data/profil.md` dosyasını (örnek: `data/profil.endustri.example.md`) ve kendi CV'sini koy. Veritabanı (`data/stajbot.db`) kişiye özeldir, paylaşılmaz. `data/sirketler.csv` yazılım şirketleri listesidir. Endüstri profili için `data/sirketler.endustri.csv` hazırdır: TAYSAD üye listesi ve Çerkezköy OSB firma rehberinden derlenen 770 üretici (733'ünün web sitesi var; e-posta adreslerini `enrich` bulur). Başka kaynaklar için kendi listeni `import-csv` ile al.
 
 **Yeni profil eklemek:** `stajbot/profiles/endustri/` klasörünü kopyala, `__init__.py` içindeki `PROFILE` tanımını ve `templates/` altındaki şablonları düzenle (`default.txt.j2` ve `followup.txt.j2` zorunlu). `tests/test_profiles.py` her profilin eksiksiz olduğunu kendiliğinden denetler.
 

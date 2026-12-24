@@ -106,7 +106,7 @@ class EnrichResult:
             return f"Zenginleştirme başarısız: {self.error}"
         parts = [f"{self.pages_fetched} sayfa", f"{len(self.emails)} e-posta", f"{len(self.tech_stack)} teknoloji"]
         if self.career_url:
-            parts.append("kariyer sayfası" + (" (staj ilanı)" if self.has_internship_posting else ""))
+            parts.append("kariyer sayfası" + (f" ({get_profile().posting_label.lower()})" if self.has_internship_posting else ""))
         if self.employee_count:
             parts.append(f"~{self.employee_count} çalışan")
         if self.landing_domain_differs:
