@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     db_path: Path = Path("data/stajbot.db")
     data_dir: Path = Path("data")
     log_level: str = "INFO"
+    # Alan profili: stajbot/profiles/ altındaki klasör adı (anahtar kelimeler, şablonlar, LLM talimatı)
+    domain_profile: str = "bilgisayar"
 
     # Kullanıcı
     user_full_name: str = "Ad Soyad"
@@ -36,6 +38,9 @@ class Settings(BaseSettings):
     internship_term: str = "2026-2027 Bahar"
     internship_start: str = ""
     internship_end: str = ""
+    # İş başvurusu profilleri için: "2026 mezunuyum", "son sınıf öğrencisiyim" gibi durum ve hedeflenen alanlar
+    user_status: str = ""
+    target_roles: str = ""
     profile_path: Path = Path("data/profil.md")
 
     # Hedef şehirler (virgülle ayrılmış). Boşsa enums.TARGET_CITIES.

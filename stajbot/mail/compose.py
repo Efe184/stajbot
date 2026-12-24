@@ -16,7 +16,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, TemplateNotFound, select_autoescape
 from sqlalchemy import select
@@ -24,16 +23,14 @@ from sqlalchemy.orm import Session
 
 from .. import services
 from ..config import get_settings
-from ..enums import NO_MAIL_STATUSES, Actor, AppStatus, Direction, EventType, MailStatus, ReviewStatus, SizeBucket, ascii_fold
+from ..enums import NO_MAIL_STATUSES, Actor, AppStatus, Direction, EventType, MailStatus, ReviewStatus, ascii_fold
 from ..enrich import keywords
 from ..log import get_logger
 from ..models import Company, EmailMessage
+from ..profiles import get_profile
 from . import llm
 
 log = get_logger(__name__)
-
-TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
-TEMPLATE_NAMES = ("default", "startup", "corporate", "defense", "game", "followup")
 
 # Hiç mail gönderilmemiş durumlar: hatırlatma üretilmez.
 _NOT_YET_SENT_STATUSES = {AppStatus.found, AppStatus.ready, AppStatus.drafted, AppStatus.queued}
@@ -223,14 +220,24 @@ def join_tr(items) -> str:
     return ", ".join(items[:-1]) + " ve " + items[-1]
 
 
-_env = Environment(
-    loader=FileSystemLoader(str(TEMPLATES_DIR)),
-    autoescape=select_autoescape(default=False, default_for_string=False),
-    trim_blocks=False,
-    lstrip_blocks=False,
-    keep_trailing_newline=False,
-)
-_env.filters.update(gen=tr_genitive, loc=tr_locative, dat=tr_dative, short_name=short_name, trdate=tr_date, listele=join_tr)
+_envs: dict[str, Environment] = {}
+
+
+def _get_env() -> Environment:
+    """Etkin alan profilinin şablon klasörüne bağlı Jinja ortamı (profil başına bir kez kurulur)."""
+    profile = get_profile()
+    env = _envs.get(profile.name)
+    if env is None:
+        env = Environment(
+            loader=FileSystemLoader(str(profile.templates_dir)),
+            autoescape=select_autoescape(default=False, default_for_string=False),
+            trim_blocks=False,
+            lstrip_blocks=False,
+            keep_trailing_newline=False,
+        )
+        env.filters.update(gen=tr_genitive, loc=tr_locative, dat=tr_dative, short_name=short_name, trdate=tr_date, listele=join_tr)
+        _envs[profile.name] = env
+    return env
 
 
 @dataclass
@@ -244,39 +251,24 @@ class ComposeResult:
 
 
 def available_templates() -> list[str]:
-    return [p.name[: -len(".txt.j2")] for p in sorted(TEMPLATES_DIR.glob("*.txt.j2"))]
-
-
-_DEFENSE_RE = re.compile(r"\b(savunma|defen[cs]e|havacilik|aerospace|askeri|radar|military)\b")
-_GAME_RE = re.compile(r"\b(oyun|game|games|gaming)\b")
-_STARTUP_RE = re.compile(r"\b(startup|start-up|girisim)\b")
-_CORPORATE_RE = re.compile(r"\b(kurumsal|holding)\b")
+    return get_profile().template_names()
 
 
 def pick_template(company: Company) -> str:
-    """Sektör / etiketler / büyüklüğe göre şablon adı."""
-    blob = ascii_fold(" ".join(filter(None, [company.sector or "", " ".join(company.tags or []), " ".join(company.tech_stack or []), (company.description or "")[:300]])))
-    if _DEFENSE_RE.search(blob):
-        return "defense"
-    if _GAME_RE.search(blob):
-        return "game"
-    if _STARTUP_RE.search(blob) or company.size_bucket in (SizeBucket.s1_10, SizeBucket.s11_50):
-        return "startup"
-    if company.size_bucket in (SizeBucket.s201_1000, SizeBucket.s1000_plus) or company.is_arge_center or _CORPORATE_RE.search(blob):
-        return "corporate"
-    return "default"
+    """Sektör / etiketler / büyüklüğe göre şablon adı; kurallar etkin alan profilinden gelir."""
+    return get_profile().pick_template(company)
 
 
 def build_subject(company: Company) -> str:
-    return f"Uzun Dönem Staj Başvurusu - {get_settings().user_full_name} [{company.tracking_code}]"
+    return get_profile().build_subject(get_settings().user_full_name, company.tracking_code)
 
 
 def render(template_name: str, **ctx) -> str:
     try:
-        tmpl = _env.get_template(f"{template_name}.txt.j2")
+        tmpl = _get_env().get_template(f"{template_name}.txt.j2")
     except TemplateNotFound:
         log.warning("Şablon bulunamadı: %s; default kullanılıyor", template_name)
-        tmpl = _env.get_template("default.txt.j2")
+        tmpl = _get_env().get_template("default.txt.j2")
     text = tmpl.render(**ctx)
     # fazla boş satırları ve çift boşlukları sadeleştir
     lines = [re.sub(r"[ \t]{2,}", " ", ln).strip() for ln in text.strip().splitlines()]
@@ -530,7 +522,7 @@ def regenerate_paragraph(msg: EmailMessage, session: Session, *, use_llm: bool =
         why, used_llm = (llm.clean_paragraph(text) or None), True
     else:
         why, used_llm = _why_paragraph(company, profile, use_llm=use_llm)
-    template_name = msg.template_name if msg.template_name in TEMPLATE_NAMES else pick_template(company)
+    template_name = msg.template_name if msg.template_name in available_templates() else pick_template(company)
     fallback = static_paragraph(template_name, company, profile)
     new_par = (why or fallback).strip()
     body = (msg.body_text or "").replace("\r\n", "\n")
@@ -557,3 +549,12 @@ def regenerate_paragraph(msg: EmailMessage, session: Session, *, use_llm: bool =
 
 def is_followup(msg: EmailMessage) -> bool:
     return (msg.template_name or "") == "followup"
+
+
+def __getattr__(name: str):
+    """Geriye dönük uyumluluk: ``TEMPLATES_DIR`` / ``TEMPLATE_NAMES`` etkin profilden okunur."""
+    if name == "TEMPLATES_DIR":
+        return get_profile().templates_dir
+    if name == "TEMPLATE_NAMES":
+        return tuple(get_profile().template_names())
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

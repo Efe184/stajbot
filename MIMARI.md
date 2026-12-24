@@ -57,14 +57,17 @@ stajbot/
     bilisim500.py    Bilişim 500 listesi
     google_places.py Google Places API (New) text search
     csv_import.py    CSV/XLSX içe aktarma (okul protokol listesi, elle toplanan)
+  profiles/          alan profilleri; etkin olan .env DOMAIN_PROFILE ile seçilir
+    __init__.py      DomainProfile, TemplateRule, get_profile()
+    bilgisayar/      sözlük + şablon kuralları + LLM talimatı + templates/ (uzun dönem staj)
+    endustri/        aynı yapı (endüstri mühendisliği iş başvurusu)
   enrich/
     website.py       şirket sitesini tara: e-postalar, teknolojiler, kariyer sayfası, büyüklük ipucu
-    keywords.py      teknoloji / sektör anahtar kelime sözlüğü
+    keywords.py      teknoloji / sektör eşleştirme (sözlük etkin alan profilinden gelir)
     scoring.py       otomatik puan hesaplama
   mail/
     compose.py       şablon + LLM paragraf -> EmailMessage (draft)
     llm.py           Anthropic çağrısı (tek fonksiyon), profil.md okuma
-    templates/       Jinja e-posta şablonları (sektöre göre)
     sender.py        SMTP gönderim, günlük limit, bekleme, taslak modu, tracking code
     inbox.py         IMAP okuma, gelen mesajı kaydetme
     matcher.py       gelen mesajı şirkete eşleştirme + olumlu/olumsuz tahmini
@@ -242,7 +245,7 @@ Ağırlıklar: hedef şehir zorunlu (değilse 0); kaynak sayısı ≥2 (+10); st
 `data/profil.md`: kullanıcının kısa profili (teknolojiler, projeler, ilgi alanları, okul, dönem). `llm.load_profile()` okur; `required=True` (varsayılan) ise yoksa `ProfileMissingError` ile `data/profil.example.md` dosyasının kopyalanması söylenir. `compose` dosyayı `required=False` ile okur: profil yoksa Türkçe uyarı loglanır, LLM paragrafı üretilmez ve şablonun sabit paragrafı kullanılır (taslak üretimi durmaz). Web arayüzünde `/ayarlar` sayfasından yazılabilir.
 
 ### compose.compose_for_company(company, session, *, use_llm=True) -> ComposeResult
-- Şablon seçimi: `templates/` içinde `default.txt.j2`, `startup.txt.j2`, `corporate.txt.j2`, `defense.txt.j2`, `game.txt.j2`, `followup.txt.j2`; seçim `pick_template(company)` ile sektör/tags/size_bucket'a göre.
+- Şablon seçimi (aşağıdaki adlar `bilgisayar` profilinindir; kurallar ve şablonlar etkin profilden gelir): `profiles/<ad>/templates/` içinde `default.txt.j2`, `startup.txt.j2`, `corporate.txt.j2`, `defense.txt.j2`, `game.txt.j2`, `followup.txt.j2`; seçim `pick_template(company)` ile sektör/tags/size_bucket'a göre.
 - Şablon değişkenleri: `company`, `contact_name`, `profile`, `why_paragraph`, `settings` (ad soyad, okul, bölüm, dönem tarihleri, telefon).
 - `why_paragraph`: `llm.generate_why_paragraph(company, profile) -> str` (2-4 cümle, Türkçe, resmi-samimi, uydurma bilgi yok; şirketin tech_stack/sector/description'ından yola çıkar; bunlar boşsa genel ama şirket adını kullanan bir paragraf). `use_llm=False`, API anahtarı yoksa, profil boşsa ya da çağrı başarısız / reddedilirse (`LLMError`) şablonun sabit paragrafı kullanılır. Şablon bağlamına ayrıca `techs` (profilden çıkarılan teknolojiler) ve `tracking_code` verilir.
 - Konu: `"Uzun Dönem Staj Başvurusu - {Ad Soyad} [{tracking_code}]"`. Tracking code: `BV-{company.id:04d}`.

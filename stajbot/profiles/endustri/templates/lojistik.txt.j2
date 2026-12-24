@@ -1,0 +1,19 @@
+Sayın {{ contact_name or "İnsan Kaynakları Yetkilisi" }},
+
+Ben {{ settings.user_full_name }}, {% if settings.user_school %}{{ settings.user_school }} {% endif %}{{ settings.user_department }} {{ settings.user_status or "mezunuyum" }}. {{ short_name }} bünyesinde {{ settings.target_roles or "endüstri mühendisliği" }} alanındaki pozisyonlarda değerlendirilmek üzere başvurumu iletiyorum.
+
+{% if why_paragraph %}{{ why_paragraph }}{% else %}{{ short_name | gen }} {% if company.sector %}{{ company.sector | lower }} alanındaki {% endif %}operasyonları; planlama, stok ve dağıtım kararlarının doğrudan maliyete ve hizmet düzeyine yansıdığı, endüstri mühendisliğinin en görünür olduğu alanlardan biri. Bu operasyonların planlanmasına ve iyileştirilmesine katkı sunmak istiyorum.{% endif %}
+
+{% if techs %}Eğitimim ve çalışmalarım boyunca {{ techs | listele }} gibi yöntem ve araçlarla çalıştım{% else %}Eğitimim ve çalışmalarım boyunca talep ve stok planlama, depo süreçleri ve operasyon analizi konularında çalıştım{% endif %}{% if projects %}; {{ projects | listele }} bu çalışmalardan bazılarıdır{% endif %}. Operasyon verisini düzenli raporlara dönüştürmeyi, darboğazları sayılarla ortaya koymayı ve farklı birimlerle uyum içinde çalışmayı önemsiyorum.
+
+Hâlihazırda açık bir pozisyonunuz bulunmuyorsa, özgeçmişimin ileride oluşabilecek ihtiyaçlar için değerlendirmeye alınmasından memnuniyet duyarım.
+
+{% if has_attachment %}Özgeçmişim ektedir.{% else %}Özgeçmişimi talep etmeniz hâlinde hemen iletebilirim.{% endif %} Uygun görmeniz hâlinde bir görüşme için müsaitim. Zaman ayırdığınız için teşekkür ederim.
+
+Saygılarımla,
+{{ settings.user_full_name }}
+{% if settings.user_school %}{{ settings.user_school }} – {% endif %}{{ settings.user_department }}
+{% if settings.user_phone %}Tel: {{ settings.user_phone }}
+{% endif %}{% if settings.mail_user %}E-posta: {{ settings.mail_user }}
+{% endif %}
+Referans: {{ tracking_code }}

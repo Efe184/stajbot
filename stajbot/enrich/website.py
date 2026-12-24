@@ -27,6 +27,7 @@ from ..config import get_settings
 from ..enums import Actor, EventType, SizeBucket, size_bucket_for
 from ..log import get_logger
 from ..models import Company
+from ..profiles import get_profile
 from ..utils import GENERIC_EMAIL_DOMAINS, clean_text, domain_of, is_valid_email, normalize_url, now_utc
 from . import keywords
 
@@ -47,7 +48,14 @@ _CAREER_RE = re.compile(
     r"kariyer|career|insan-?\s?kaynaklari|insankaynaklari|/ik(?:/|$|\.)|\bjobs?\b|is-?\s?ilanlari|acik-?\s?pozisyon"
     r"|\bis-?\s?basvuru|\bstaj-?\s?basvuru"
 )
-_INTERN_RE = re.compile(r"\bstaj\w*|\bintern(?:ship|s)?\b|\bstajyer", re.I)
+
+
+def _has_posting(text: str) -> bool:
+    """Metinde etkin alan profilinin aradığı ilan (staj / iş) geçiyor mu? Ham ve ASCII'ye indirgenmiş metinde aranır."""
+    rx = get_profile().posting_re
+    return bool(text and (rx.search(text) or rx.search(keywords.fold(text))))
+
+
 _LINKEDIN_RE = re.compile(r"https?://(?:[a-z]{2,3}\.)?linkedin\.com/company/[^\s\"'<>?#&]+", re.I)
 _LINKEDIN_TAIL_RE = re.compile(r"/(?:about|jobs|posts|people|life|mycompany|videos|images|events)(?:/.*)?$", re.I)
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -510,8 +518,8 @@ def crawl(start_url: str, client: httpx.Client, *, throttle: Throttle | None = N
     res.tech_stack = keywords.detect_technologies(all_text + " " + " ".join(hints))
     res.sector = keywords.detect_sector(all_text)
     if career_text:
-        res.has_internship_posting = bool(_INTERN_RE.search(career_text))
-    elif res.career_url and _INTERN_RE.search(" ".join(t for u, t in links if u == res.career_url)):
+        res.has_internship_posting = _has_posting(career_text)
+    elif res.career_url and _has_posting(" ".join(t for u, t in links if u == res.career_url)):
         res.has_internship_posting = True
     res.employee_count = find_employee_count(all_text)
     return res

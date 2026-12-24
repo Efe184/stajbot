@@ -1,0 +1,15 @@
+Sayın {{ contact_name or "İnsan Kaynakları Yetkilisi" }},
+
+{% if first_sent_at %}{{ first_sent_at }} tarihinde{% else %}Kısa süre önce{% endif %} {{ short_name }} bünyesinde {{ settings.target_roles or "endüstri mühendisliği" }} alanındaki pozisyonlar için başvurumu iletmiştim. Yoğunluğunuzun farkındayım; başvurumun hâlâ geçerli olduğunu hatırlatmak için yazıyorum.
+
+{{ short_name | loc }} çalışma isteğim devam ediyor. İhtiyaç duymanız hâlinde ek bilgi ve belgeleri hemen iletebilirim; kısa bir görüşme için müsaitim.
+
+{% if has_attachment %}Özgeçmişim bir kez daha ektedir. {% endif %}Zaman ayırdığınız için teşekkür ederim.
+
+Saygılarımla,
+{{ settings.user_full_name }}
+{% if settings.user_school %}{{ settings.user_school }} – {% endif %}{{ settings.user_department }}
+{% if settings.user_phone %}Tel: {{ settings.user_phone }}
+{% endif %}{% if settings.mail_user %}E-posta: {{ settings.mail_user }}
+{% endif %}
+Referans: {{ tracking_code }}

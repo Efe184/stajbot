@@ -64,6 +64,7 @@ import httpx
 from ..config import get_settings
 from ..enums import TARGET_CITIES, ascii_fold, normalize_city
 from ..log import get_logger
+from ..profiles import get_profile
 from ..utils import clean_text, domain_of, slugify
 from .base import RawCompany, Throttle, make_http_client
 
@@ -91,34 +92,6 @@ FIELD_MASK = ",".join(
         "places.userRatingCount",
     ]
 )
-
-# Her şehir için çalıştırılan Türkçe, kategorik sorgular (şehir adı eklenmez; konum
-# kısıtlaması dikdörtgen ile verilir — metinde konum geçerse locationBias yok sayılır).
-QUERY_TEMPLATES: list[str] = [
-    "yazılım şirketi",
-    "yazılım firması",
-    "bilişim şirketi",
-    "bilgi teknolojileri şirketi",
-    "teknoloji şirketi",
-    "ar-ge merkezi",
-    "yazılım geliştirme",
-    "mobil uygulama geliştirme",
-]
-
-# İsteğe bağlı ek sorgular (büyük şehirler için; varsayılan olarak çalışmaz).
-EXTENDED_QUERY_TEMPLATES: list[str] = [
-    "web yazılım ajansı",
-    "dijital ajans yazılım",
-    "yapay zeka şirketi",
-    "siber güvenlik şirketi",
-    "savunma sanayi yazılım",
-    "otomasyon mühendislik yazılım",
-    "gömülü sistem yazılım",
-    "ERP yazılım",
-    "oyun stüdyosu",
-    "elektronik mühendislik şirketi",
-    "bilgisayar mühendisliği danışmanlık",
-]
 
 # Şehir -> locationRestriction dikdörtgenleri ((low_lat, low_lng, high_lat, high_lng)).
 # İstanbul, alaka doygunluğunu azaltmak için Avrupa / Anadolu olarak ikiye bölünmüştür.
@@ -452,7 +425,7 @@ class GooglePlacesCollector:
         self.api_key = (api_key if api_key is not None else settings.google_places_api_key) or ""
         self._client = client
         self._owns_client = client is None
-        self.queries = list(queries) if queries else list(QUERY_TEMPLATES)
+        self.queries = list(queries) if queries else list(get_profile().places_queries)
         self.max_pages_per_query = max(1, min(int(max_pages_per_query), 3))
         self.throttle = Throttle(delay_sec)
         self.max_requests = max_requests
@@ -690,3 +663,12 @@ class GooglePlacesCollector:
                 "Google Places tamamlandı: %d şirket, %d API isteği (tahmini ek maliyet %.2f $), %d önbellek isabeti.",
                 produced, self.requests_made, estimate_cost(self.requests_made, free_events_used=used_before), self.cache_hits,
             )
+
+
+def __getattr__(name: str):
+    """Sorgu listeleri etkin alan profilinden gelir (``stajbot/profiles/<ad>/__init__.py``)."""
+    if name == "QUERY_TEMPLATES":
+        return list(get_profile().places_queries)
+    if name == "EXTENDED_QUERY_TEMPLATES":
+        return list(get_profile().places_extended_queries)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

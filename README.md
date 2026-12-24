@@ -203,6 +203,21 @@ name,website,email,city,district,address,phone,sector,description,contact_name,t
 
 ---
 
+## Alan profilleri
+
+Sistemin alana göre değişen her şeyi tek bir klasörde durur: `stajbot/profiles/<ad>/`. Çekirdek (veritabanı, gönderim, gelen kutusu, web arayüzü) profilden bağımsızdır. Etkin profil `.env` içindeki `DOMAIN_PROFILE` ile seçilir.
+
+| Profil | Ne için | Şablonlar |
+|---|---|---|
+| `bilgisayar` (varsayılan) | Bilgisayar mühendisliği, uzun dönem staj (İME) | default, startup, corporate, defense, game, followup |
+| `endustri` | Endüstri mühendisliği, iş başvurusu | default, uretim, lojistik, corporate, followup |
+
+Bir profil şunları tanımlar: anahtar kelime ve sektör sözlüğü, şablon seçim kuralları, mail şablonları, konu satırı, LLM talimatı, Google Places sorguları ve kariyer sayfasında aranan ilan deseni.
+
+**Başka biri için kurulum:** repoyu ayrı bir klasöre klonla; kendi `.env` dosyasını (`DOMAIN_PROFILE`, kendi Gmail hesabı, `USER_STATUS`, `TARGET_ROLES`, `TARGET_CITIES`), kendi `data/profil.md` dosyasını (örnek: `data/profil.endustri.example.md`) ve kendi CV'sini koy. Veritabanı (`data/stajbot.db`) kişiye özeldir, paylaşılmaz. `data/sirketler.csv` yazılım şirketleri listesidir; başka alan için kendi listeni `import-csv` ile al.
+
+**Yeni profil eklemek:** `stajbot/profiles/endustri/` klasörünü kopyala, `__init__.py` içindeki `PROFILE` tanımını ve `templates/` altındaki şablonları düzenle (`default.txt.j2` ve `followup.txt.j2` zorunlu). `tests/test_profiles.py` her profilin eksiksiz olduğunu kendiliğinden denetler.
+
 ## Güvenlik ve nezaket
 
 - **Onay olmadan mail gitmez.** Taslaklar web arayüzünde tek tek onaylanır, gönderim ayrıca başlatılır.
@@ -220,7 +235,8 @@ name,website,email,city,district,address,phone,sector,description,contact_name,t
 stajbot/
 ├── collectors/   # Ar-Ge, teknopark, YASAD/TÜBİSAD, Google Places, CSV + birleştirme
 ├── enrich/       # site tarama, anahtar kelimeler, puanlama
-├── mail/         # şablonlar, taslak üretimi, LLM, SMTP gönderim, IMAP, cevap eşleştirme
+├── profiles/     # alan profilleri: anahtar kelimeler, mail şablonları, LLM talimatı (bilgisayar, endustri)
+├── mail/         # taslak üretimi, LLM, SMTP gönderim, IMAP, cevap eşleştirme
 ├── web/          # FastAPI + Jinja2 + HTMX arayüzü
 ├── models.py     # SQLAlchemy modelleri
 ├── enums.py      # durumlar ve izin verilen geçişler

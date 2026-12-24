@@ -18,6 +18,7 @@ from ..config import get_settings
 from ..enums import ContactKind, SizeBucket, is_target_city, normalize_city
 from ..log import get_logger
 from ..models import Company
+from ..profiles import get_profile
 from . import keywords
 
 log = get_logger(__name__)
@@ -67,7 +68,7 @@ def _breakdown(company: Company, profile: list[str] | None) -> list[tuple[str, i
     if n_sources >= 2:
         rows.append((f"{n_sources} farklı kaynakta geçiyor", WEIGHTS["multi_source"]))
     if company.has_internship_posting:
-        rows.append(("Staj ilanı var", WEIGHTS["internship_posting"]))
+        rows.append((get_profile().posting_label, WEIGHTS["internship_posting"]))
     if company.is_arge_center:
         rows.append(("Ar-Ge / Tasarım merkezi", WEIGHTS["arge_center"]))
     if company.is_teknopark:
