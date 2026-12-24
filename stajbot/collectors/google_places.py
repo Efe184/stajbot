@@ -106,6 +106,10 @@ CITY_RECTANGLES: dict[str, list[tuple[float, float, float, float]]] = {
     "Antalya": [(36.75, 30.45, 37.05, 30.95)],
     "Mersin": [(36.70, 34.40, 36.95, 34.80)],
     "Afyonkarahisar": [(38.65, 30.40, 38.85, 30.70)],
+    # Sanayi illeri (yaklaşık dikdörtgenler): Gebze–İzmit hattı, Çerkezköy–Çorlu, Manisa OSB
+    "Kocaeli": [(40.65, 29.35, 40.90, 30.05)],
+    "Tekirdağ": [(41.05, 27.70, 41.35, 28.10)],
+    "Manisa": [(38.55, 27.30, 38.70, 27.50)],
 }
 
 # Posta kodu ön eki -> il (addressComponents yoksa son çare).
@@ -120,6 +124,9 @@ POSTAL_PREFIX_TO_CITY: dict[str, str] = {
     "07": "Antalya",
     "33": "Mersin",
     "03": "Afyonkarahisar",
+    "41": "Kocaeli",
+    "59": "Tekirdağ",
+    "45": "Manisa",
 }
 
 # SKU fiyatları (USD / 1.000 olay) ve aylık ücretsiz olay sayıları — fiyat sayfası 2026-11-04.

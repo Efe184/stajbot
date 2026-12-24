@@ -10,6 +10,7 @@ import csv
 import enum
 import functools
 import importlib
+import re
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -549,6 +550,66 @@ def compose_cmd(
                 log.debug("Taslak üretim hatası [%s]", c.id, exc_info=True)
                 _warn(f"[{c.id}] {c.name}: {type(e).__name__}: {e}")
     typer.echo(f"Taslak üretimi bitti — başarılı: {ok_n}, başarısız: {fail_n}. Onay için web arayüzü: /mailler")
+
+
+def _id_set(value: Optional[str]) -> set[int]:
+    return {int(x) for x in re.split(r"[\s,;]+", value or "") if x.strip()}
+
+
+@app.command("tur-sec")
+@_cli_command
+def tur_sec_cmd(
+    name: str = typer.Argument(..., help="Tur adı (ör. tur01); dosyalar data/turlar/<ad>/ altına yazılır."),
+    limit: int = typer.Option(60, "--limit", "-n", min=1, help="En çok kaç aday."),
+    groups: int = typer.Option(5, "--gruplar", "-g", min=1, help="Adaylar kaç ajan grubuna bölünsün."),
+    name_filter: Optional[str] = typer.Option(None, "--filtre", help="Ad / sektör / açıklamada aranacak regex (ör. 'otomotiv|lojistik')."),
+) -> None:
+    """Yeni tur için aday seçer: hedef şehir, mail atılmamış alan adı, başvuruya uygun adres (İK > info)."""
+    tur = _load("stajbot.tur")
+    with db.get_session() as session:
+        cands = tur.pick_candidates(session, limit=limit, name_filter=name_filter)
+    if not cands:
+        _warn("Aday bulunamadı. Önce collect / import-csv ve enrich çalıştırın ya da filtreyi gevşetin.")
+        raise typer.Exit(code=1)
+    paths = tur.write_groups(name, cands, groups)
+    for c in cands:
+        typer.echo(f"  [{c['id']}] {c['score']:>3} {c['city'] or '-':<14} {c['email']:<34} {c['name'][:50]}")
+    typer.echo(f"{len(cands)} aday, {len(paths)} grup: {paths[0].parent}")
+    typer.echo("Sıradaki adım: her grup için site doğrulama + paragraf (docs/TUR_AKISI.md, 2. adım).")
+
+
+@app.command("tur-uygula")
+@_cli_command
+def tur_uygula_cmd(
+    name: str = typer.Argument(..., help="Tur adı."),
+    include: Optional[str] = typer.Option(None, "--dahil", help="Flag'li olduğu hâlde alınacak şirket id'leri (virgülle)."),
+    limit: Optional[int] = typer.Option(None, "--limit", "-n", min=1, help="En çok kaç taslak."),
+) -> None:
+    """Ajan çıktılarından (out_N.json) taslak üretir; flag'li şirketleri atlar. Taslaklar onaylanmaz."""
+    tur = _load("stajbot.tur")
+    with db.get_session() as session:
+        rows = tur.apply_tour(session, name, include=_id_set(include), limit=limit)
+    ok_n = 0
+    for r in rows:
+        if r.error:
+            _warn(f"[{r.company_id}] {r.name}: {r.error}")
+        else:
+            ok_n += 1
+            typer.echo(f"  [{r.company_id}] mesaj {r.message_id} ({r.template}) {r.to_addr} — {r.name}")
+    typer.echo(f"{ok_n} taslak hazır, {len(rows) - ok_n} hata. Listeyi kullanıcıya onaylatın; sonra: tur-onayla {name}")
+
+
+@app.command("tur-onayla")
+@_cli_command
+def tur_onayla_cmd(
+    name: str = typer.Argument(..., help="Tur adı."),
+    exclude: Optional[str] = typer.Option(None, "--haric", help="Listeden çıkarılan şirket id'leri (virgülle); taslakları draft kalır."),
+) -> None:
+    """Turun taslaklarını onaylar (gönderim kuyruğuna alır). Yalnızca kullanıcı listeyi onayladıktan sonra çalıştırılır."""
+    tur = _load("stajbot.tur")
+    with db.get_session() as session:
+        done, skipped = tur.approve_tour(session, name, exclude=_id_set(exclude))
+    typer.echo(f"{done} taslak onaylandı, {skipped} atlandı. Gönderim: send --dry-run, ardından send")
 
 
 def _fmt_send_report(report: Any, dry_run: bool) -> str:

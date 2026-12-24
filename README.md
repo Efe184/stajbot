@@ -92,6 +92,8 @@ Kurulumu önce `MAIL_MODE=dry` (varsayılan) ile dene. Bu modda hiçbir mail gö
 
 Kurulumdan sonra her gün `inbox` ve `send`, haftada bir de `followups` çalıştırmak yeterli.
 
+Claude Code ile yürütülen, site doğrulamalı gönderim turu (`tur-sec` → `tur-uygula` → `tur-onayla`) için [`docs/TUR_AKISI.md`](docs/TUR_AKISI.md) kılavuzuna bak.
+
 <details>
 <summary><b>Tüm komutlar</b></summary>
 
@@ -105,6 +107,9 @@ Kurulumdan sonra her gün `inbox` ve `send`, haftada bir de `followups` çalış
 | `compose (--company-id N \| --all-ready) [--no-llm] [--limit N]` | Başvuru taslağı üretir (göndermez) |
 | `send [--dry-run] [--force] [--limit N]` | Onaylı taslakları gönderir. `--force` yalnızca mesai saati kontrolünü aşar, limiti aşmaz |
 | `inbox` | IMAP'tan yeni mesajları alır ve şirketlere eşleştirir |
+| `tur-sec AD [--limit N] [--gruplar K] [--filtre REGEX]` | Yeni tur için aday seçer ve ajan gruplarına böler (`data/turlar/AD/`) |
+| `tur-uygula AD [--dahil ID,ID]` | Ajan çıktılarından taslak üretir; flag'lileri atlar, onaylamaz |
+| `tur-onayla AD [--haric ID,ID]` | Turun taslaklarını onaylar (kullanıcı onayından sonra) |
 | `followups [--limit N]` | Süresi dolanları "Cevap yok" yapar ve hatırlatma taslağı üretir |
 | `serve [--host] [--port] [--reload]` | Web arayüzü |
 | `stats` | Sayıların Türkçe özeti |

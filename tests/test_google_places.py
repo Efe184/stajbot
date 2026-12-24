@@ -242,12 +242,12 @@ def test_collect_istanbul_two_rectangles_and_unknown_city(tmp_path):
     with respx.mock() as rsps:
         route = rsps.post(API_URL).mock(return_value=httpx.Response(200, json={"places": []}))
         col = GooglePlacesCollector(api_key="k", client=httpx.Client(), queries=["q"], delay_sec=0, data_dir=tmp_path, use_cache=False)
-        assert list(col.collect(cities=["istanbul", "Kocaeli"])) == []
+        assert list(col.collect(cities=["istanbul", "Trabzon"])) == []
         assert route.call_count == 3
         bodies = [json.loads(c.request.content) for c in route.calls]
         assert "locationRestriction" in bodies[0] and "locationRestriction" in bodies[1]
         assert bodies[0]["locationRestriction"] != bodies[1]["locationRestriction"]
-        assert bodies[2]["textQuery"] == "q Kocaeli" and "locationRestriction" not in bodies[2]
+        assert bodies[2]["textQuery"] == "q Trabzon" and "locationRestriction" not in bodies[2]
 
 
 def test_collect_missing_key_logs_warning_and_yields_nothing(caplog, tmp_path):

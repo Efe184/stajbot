@@ -396,17 +396,33 @@ def _why_paragraph(company: Company, profile: str, *, use_llm: bool) -> tuple[st
         return None, False
 
 
-def compose_for_company(company: Company, session: Session, *, use_llm: bool = True) -> ComposeResult:
-    """Başvuru maili taslağı üretir ve kaydeder (draft). Alıcı yoksa ya da şirket onaylı değilse ok=False."""
+def compose_for_company(
+    company: Company,
+    session: Session,
+    *,
+    use_llm: bool = True,
+    template: str | None = None,
+    paragraph: str | None = None,
+    short_name: str | None = None,
+) -> ComposeResult:
+    """Başvuru maili taslağı üretir ve kaydeder (draft). Alıcı yoksa ya da şirket onaylı değilse ok=False.
+
+    İsteğe bağlı geçersiz kılmalar (elle ya da bir tur sırasında doğrulanmış değerler): ``template`` şablon adı,
+    ``paragraph`` hazır "neden bu şirket" paragrafı (LLM çağrılmaz), ``short_name`` gövdede kullanılacak marka adı.
+    """
     err = _precheck_apply(company)
     if err:
         return ComposeResult(ok=False, error=err)
     _warn_settings()
     contact = company.primary_contact
     profile = llm.load_profile(required=False)
-    why, used_llm = _why_paragraph(company, profile, use_llm=use_llm)
-    template_name = pick_template(company)
-    body = render(template_name, **_context(company, why_paragraph=why, profile=profile))
+    if paragraph is not None and llm.clean_paragraph(paragraph):
+        why, used_llm = llm.clean_paragraph(paragraph), True
+    else:
+        why, used_llm = _why_paragraph(company, profile, use_llm=use_llm)
+    template_name = template if template and template != "followup" and template in available_templates() else pick_template(company)
+    extra = {"short_name": short_name.strip()} if short_name and short_name.strip() else None
+    body = render(template_name, **_context(company, why_paragraph=why, profile=profile, extra=extra))
     settings = get_settings()
 
     msg = _existing_draft(session, company)
