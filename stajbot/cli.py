@@ -562,7 +562,7 @@ def tur_sec_cmd(
     name: str = typer.Argument(..., help="Tur adı (ör. tur01); dosyalar data/turlar/<ad>/ altına yazılır."),
     limit: int = typer.Option(60, "--limit", "-n", min=1, help="En çok kaç aday."),
     groups: int = typer.Option(5, "--gruplar", "-g", min=1, help="Adaylar kaç ajan grubuna bölünsün."),
-    name_filter: Optional[str] = typer.Option(None, "--filtre", help="Ad / sektör / açıklamada aranacak regex (ör. 'otomotiv|lojistik')."),
+    name_filter: Optional[str] = typer.Option(None, "--filtre", help="Ad / sektör / ilçe / etiket / açıklamada aranacak regex (ör. 'otomotiv|lojistik', 'osb-hendek')."),
 ) -> None:
     """Yeni tur için aday seçer: hedef şehir, mail atılmamış alan adı, başvuruya uygun adres (İK > info)."""
     tur = _load("stajbot.tur")

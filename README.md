@@ -107,7 +107,7 @@ Claude Code ile yürütülen, site doğrulamalı gönderim turu (`tur-sec` → `
 | `compose (--company-id N \| --all-ready) [--no-llm] [--limit N]` | Başvuru taslağı üretir (göndermez) |
 | `send [--dry-run] [--force] [--limit N]` | Onaylı taslakları gönderir. `--force` yalnızca mesai saati kontrolünü aşar, limiti aşmaz |
 | `inbox` | IMAP'tan yeni mesajları alır ve şirketlere eşleştirir |
-| `tur-sec AD [--limit N] [--gruplar K] [--filtre REGEX]` | Yeni tur için aday seçer ve ajan gruplarına böler (`data/turlar/AD/`) |
+| `tur-sec AD [--limit N] [--gruplar K] [--filtre REGEX]` | Yeni tur için aday seçer ve ajan gruplarına böler (`data/turlar/AD/`); filtre ad, sektör, ilçe ve etiketlerde aranır |
 | `tur-uygula AD [--dahil ID,ID]` | Ajan çıktılarından taslak üretir; flag'lileri atlar, onaylamaz |
 | `tur-onayla AD [--haric ID,ID]` | Turun taslaklarını onaylar (kullanıcı onayından sonra) |
 | `followups [--limit N]` | Süresi dolanları "Cevap yok" yapar ve hatırlatma taslağı üretir |
@@ -219,7 +219,7 @@ Sistemin alana göre değişen her şeyi tek bir klasörde durur: `stajbot/profi
 
 Bir profil şunları tanımlar: anahtar kelime ve sektör sözlüğü, şablon seçim kuralları, mail şablonları, konu satırı, LLM talimatı, Google Places sorguları ve kariyer sayfasında aranan ilan deseni.
 
-**Başka biri için kurulum:** repoyu ayrı bir klasöre klonla; kendi `.env` dosyasını (`DOMAIN_PROFILE`, kendi Gmail hesabı, `USER_STATUS`, `TARGET_ROLES`, `TARGET_CITIES`), kendi `data/profil.md` dosyasını (örnek: `data/profil.endustri.example.md`) ve kendi CV'sini koy. Veritabanı (`data/stajbot.db`) kişiye özeldir, paylaşılmaz. `data/sirketler.csv` yazılım şirketleri listesidir. Endüstri profili için `data/sirketler.endustri.csv` hazırdır: TAYSAD üye listesi ve Çerkezköy OSB firma rehberinden derlenen 770 üretici (733'ünün web sitesi var; e-posta adreslerini `enrich` bulur). Başka kaynaklar için kendi listeni `import-csv` ile al.
+**Başka biri için kurulum:** repoyu ayrı bir klasöre klonla; kendi `.env` dosyasını (`DOMAIN_PROFILE`, kendi Gmail hesabı, `USER_STATUS`, `TARGET_ROLES`, `TARGET_CITIES`), kendi `data/profil.md` dosyasını (örnek: `data/profil.endustri.example.md`) ve kendi CV'sini koy. Veritabanı (`data/stajbot.db`) kişiye özeldir, paylaşılmaz. `data/sirketler.csv` yazılım şirketleri listesidir. Endüstri profili için `data/sirketler.endustri.csv` hazırdır: TAYSAD üye listesi ve Çerkezköy OSB firma rehberinden derlenen 770 üretici (733'ünün web sitesi var; e-posta adreslerini `enrich` bulur). Sakarya için ayrı bir liste vardır: `data/sirketler.endustri.sakarya.csv` (Hendek 2. OSB adres listesi ve Ferizli OSB firma rehberinden 129 firma; `osb-hendek` / `osb-ferizli` etiketli, `tur-sec --filtre` ile bölge bölge seçilebilir). Başka kaynaklar için kendi listeni `import-csv` ile al.
 
 **Yeni profil eklemek:** `stajbot/profiles/endustri/` klasörünü kopyala, `__init__.py` içindeki `PROFILE` tanımını ve `templates/` altındaki şablonları düzenle (`default.txt.j2` ve `followup.txt.j2` zorunlu). `tests/test_profiles.py` her profilin eksiksiz olduğunu kendiliğinden denetler.
 

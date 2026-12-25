@@ -84,3 +84,15 @@ def test_apply_and_approve(session, data_dir):
 
     rows2 = tur.apply_tour(session, "t1", include={c.id})
     assert {r.company_id for r in rows2 if not r.error} >= {c.id}
+
+
+def test_pick_candidates_filter_matches_district_and_tags(session, data_dir):
+    a = _company(session, "Hendek Metal A.Ş.", "hendekmetal.com", ["info@hendekmetal.com"], city="Sakarya")
+    a.tags = ["osb-hendek"]
+    b = _company(session, "Arifiye Plastik", "arifiyeplastik.com", ["info@arifiyeplastik.com"], city="Sakarya")
+    b.district = "Arifiye"
+    _company(session, "Başka Yer", "baskayer.com", ["info@baskayer.com"], city="Sakarya")
+    session.flush()
+    assert [c["id"] for c in tur.pick_candidates(session, name_filter="osb-hendek")] == [a.id]
+    assert [c["id"] for c in tur.pick_candidates(session, name_filter="arifiye")] == [b.id]
+    assert len(tur.pick_candidates(session)) == 3

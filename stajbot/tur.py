@@ -123,13 +123,14 @@ def pick_candidates(session: Session, *, limit: int = 60, name_filter: str | Non
             continue
         if domain.endswith(_SKIP_DOMAIN_SUFFIXES) or not is_target_city(normalize_city(co.city), cities):
             continue
-        if rx and not rx.search(f"{co.name} {co.sector or ''} {co.teknopark_name or ''} {co.description or ''}"):
+        haystack = f"{co.name} {co.sector or ''} {co.teknopark_name or ''} {co.district or ''} {' '.join(co.tags or [])} {co.description or ''}"
+        if rx and not rx.search(haystack):
             continue
         email, good = choose_email(co)
         if not email:
             continue
         out.append({
-            "id": co.id, "name": co.name, "city": co.city, "score": co.score, "sector": co.sector,
+            "id": co.id, "name": co.name, "city": co.city, "district": co.district, "score": co.score, "sector": co.sector,
             "tp": co.teknopark_name, "web": co.website, "email": email, "all_emails": good,
         })
     return out

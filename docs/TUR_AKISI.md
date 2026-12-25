@@ -45,6 +45,7 @@ Havuz boşsa tur yapılamaz. Kaynaklar:
 
 ```powershell
 .venv\Scripts\python -m stajbot import-csv data\sirketler.endustri.csv   # hazır liste: 770 üretici (TAYSAD + Çerkezköy OSB)
+.venv\Scripts\python -m stajbot import-csv data\sirketler.endustri.sakarya.csv   # Sakarya: Hendek 2. OSB + Ferizli OSB (129 firma)
 .venv\Scripts\python -m stajbot import-csv liste.csv            # kendi listen (OSB rehberi, İSO 500, okul listesi)
 .venv\Scripts\python -m stajbot collect --source google_places  # profilin sorgularıyla (API anahtarı gerekir)
 .venv\Scripts\python -m stajbot collect --source argem          # Ar-Ge merkezleri (büyük üreticiler)
@@ -78,6 +79,17 @@ Yeni cevaplar kullanıcıya özetlenir: olumlu, ret, bounce, form isteyenler. Bi
 Komut şunları eler: hedef dışı şehir, daha önce mail atılmış alan adı, yalnızca satış/destek/muhasebe adresi olanlar, KEP adresleri, okul ve kamu alan adları, önceki turlarda flag alanlar ve `data/turlar/haric.json` listesindekiler. Adres seçimi İK adresi, yoksa genel adres (info@) yönündedir.
 
 Flag'siz çıkma oranı düşüktür (yazılım turlarında %35–45). 45 mail için yaklaşık 100 aday seçilir. `--filtre 'otomotiv|lojistik'` ile sektöre göre daraltılabilir.
+
+**Bölge önceliği.** Filtre şirketin adında, sektöründe, ilçesinde, etiketlerinde ve açıklamasında aranır. Belirli bir bölgeden başlamak için önce `TARGET_CITIES` değerini o şehirle sınırla (ör. yalnızca `Sakarya`), sonra turları bölge etiketiyle sırayla seç:
+
+```powershell
+.venv\Scripts\python -m stajbot tur-sec tur01 --filtre "arifiye"        # ilçesi Arifiye olanlar (1. OSB)
+.venv\Scripts\python -m stajbot tur-sec tur02 --filtre "osb-hendek"     # Hendek 2. OSB
+.venv\Scripts\python -m stajbot tur-sec tur03 --filtre "osb-ferizli"    # Ferizli OSB
+.venv\Scripts\python -m stajbot tur-sec tur04                           # şehirde kalan herkes
+```
+
+Bir bölge tükenince (komut "Aday bulunamadı" der) sıradakine geç; şehir bitince `TARGET_CITIES` değerine yeni şehri ekle. Hazır listelerdeki etiketler: `osb-hendek`, `osb-ferizli`, `osb-yatirim-asamasinda` (fabrikası henüz kurulmamış), `taysad`.
 
 ### 3. Site doğrulama ve paragraf (alt ajanlar)
 

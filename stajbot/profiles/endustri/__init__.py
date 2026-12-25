@@ -53,6 +53,12 @@ TECH_KEYWORDS: dict[str, tuple[str, ...]] = {
     "Otomasyon": (r"\botomasyon\b", r"\bautomation\b", r"\bscada\b", r"\bplc\b"),
     "İSG": (r"\bis\s*sagligi\s*ve\s*guvenligi", r"\bisg\b", r"\biso\s*45001\b"),
     "CAD": (r"\bautocad\b", r"\bsolidworks\b", r"\bcatia\b"),
+    "İş analizi": (r"\bis\s*analiz", r"\bis\s*analist", r"\bbusiness\s*analy"),
+    "İş zekâsı": (r"\bis\s*zekasi", r"\bbusiness\s*intelligence"),
+    "İş geliştirme": (r"\bis\s*gelistirme", r"\bbusiness\s*development"),
+    "Operasyon yönetimi": (r"\boperasyon\s*(?:yonetim|planlama|uzman|muhendis)", r"\boperasyonel\s*mukemmel", r"\boperations\s*management", r"\boperational\s*excellence"),
+    "Stratejik planlama": (r"\bstratejik\s*planlama", r"\bstrategic\s*planning", r"\bperformans\s*yonetim"),
+    "Satış operasyonları": (r"\bsatis\s*(?:operasyon|planlama|analiz)", r"\bticari\s*operasyon", r"\bsales\s*operations?\b"),
 }
 
 # Sektör etiketi; sıra, eşit sayıda eşleşmede önceliği belirler
@@ -96,8 +102,9 @@ PROFILE = DomainProfile(
     system_prompt=make_system_prompt(
         "Sen bir endüstri mühendisinin iş başvuru maili için tek bir paragraf yazan asistansın.",
         "Paragraf 'neden bu şirket' sorusuna cevap verir: şirketin verilen sektörü, faaliyetleri ya da açıklamasıyla "
-        "adayın profilindeki gerçek deneyim, proje, yöntem ve araçlar (üretim planlama, süreç iyileştirme, tedarik zinciri, "
-        "kalite, veri analizi vb.) arasında somut bir bağ kur.",
+        "adayın profilindeki gerçek deneyim, proje, yöntem ve araçlar (satın alma, tedarik zinciri, planlama, lojistik, "
+        "süreç iyileştirme, kalite, veri analizi vb.) arasında somut bir bağ kur. Şirketin sektörü ne olursa olsun bağı "
+        "adayın çalışabileceği işlev (departman) üzerinden kur.",
     ),
     places_queries=(
         "fabrika",
@@ -123,8 +130,14 @@ PROFILE = DomainProfile(
     ),
     posting_pattern=(
         r"\bacik\s*pozisyon|\bis\s*ilan|\bopen\s*positions?\b|\bjob\s*openings?\b|\bvacanc"
-        r"|\bendustri\s*muhendis|\bindustrial\s*engineer|\buretim\s*planlama\s*(?:uzman|muhendis|sorumlu)"
-        r"|\bsurec\s*(?:gelistirme|iyilestirme)\s*(?:uzman|muhendis)"
+        r"|\bendustri\s*muhendis|\bindustrial\s*engineer"
+        # hedef departmanların unvanları: "<alan> uzmanı / mühendisi / sorumlusu / analisti"
+        r"|\b(?:satin\s*alma|satinalma|tedarik\s*(?:zinciri|planlama)|uretim(?:\s*planlama)?|malzeme\s*planlama|operasyon"
+        r"|lojistik(?:\s*(?:planlama|operasyon))?|surec\s*(?:gelistirme|iyilestirme)|proje|kalite(?:\s*(?:guvence|sistemleri))?"
+        r"|is\s*gelistirme|stok\s*(?:kontrol|planlama)|envanter|raporlama|yalin\s*uretim|verimlilik|surekli\s*iyilestirme"
+        r"|(?:talep|satis)\s*planlama|maliyet(?:\s*kontrol)?|erp|sap|dijital\s*donusum|stratejik\s*planlama|performans\s*yonetimi"
+        r"|e-?ticaret(?:\s*operasyon)?|pazaryeri|(?:satis|ticari)\s*operasyon)\s*(?:uzman|muhendis|sorumlu|analist)"
+        r"|\b(?:is|surec|veri|maliyet|satis|strateji)\s*analist|\b(?:business|bi)\s*analyst|\bsupply\s*chain\s*specialist|\bdemand\s*planner"
     ),
     posting_label="Uygun iş ilanı var",
     posting_note="kariyer sayfasında açık pozisyon / uygun ilan görünüyor",
