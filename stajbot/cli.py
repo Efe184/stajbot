@@ -812,6 +812,42 @@ def stats_cmd() -> None:
         typer.echo(f"Cevap oranı: {replied_like}/{sent_like} ({100 * replied_like / sent_like:.0f}%)")
 
 
+@app.command("ilanlar")
+@_cli_command
+def ilanlar_cmd(
+    days: int = typer.Option(14, "--gun", min=1, help="Son kaç günün alarm mailleri."),
+    all_: bool = typer.Option(False, "--hepsi", help="Başvurulan / geçilen ilanları da göster."),
+) -> None:
+    """İş alarmı maillerindeki (Kariyer.net vb.) ilanları listeler: unvan ve şehir uyumuna göre sıralı."""
+    ilan = _load("stajbot.ilanlar")
+    with db.get_session() as session:
+        rows = ilan.list_postings(session, days=days, include_done=all_)
+    if not rows:
+        _warn(f"İlan yok. İş alarmı kurulu mu, 'inbox' komutu çalıştı mı? (gönderenler: {', '.join(ilan.alert_senders())})")
+        return
+    for p in rows:
+        mark = {"basvuruldu": "✓", "gec": "–"}.get(p.state or "", " ")
+        stars = "★" * p.score + "·" * (3 - p.score)
+        when = p.received_at.strftime("%d.%m") if p.received_at else "  -  "
+        typer.echo(f"{mark} [{p.key}] {stars} {when}  {p.title[:70]}")
+        if p.detail:
+            typer.echo(f"             {p.detail[:110]}")
+        typer.echo(f"             {p.url[:150]}")
+    typer.echo(f"{len(rows)} ilan. ★★ unvan uyumu, ★ hedef şehir. Başvurunca: ilan-isaretle KOD[,KOD] (geçmek için --gec)")
+
+
+@app.command("ilan-isaretle")
+@_cli_command
+def ilan_isaretle_cmd(
+    keys: str = typer.Argument(..., help="İlan kodları (virgülle), 'ilanlar' çıktısındaki köşeli parantez içi."),
+    skip: bool = typer.Option(False, "--gec", help="Başvurulmadı, ilgilenmiyorum (listeden kalkar)."),
+) -> None:
+    """İlanı 'başvuruldu' (ya da --gec ile 'geçildi') olarak işaretler; listede bir daha çıkmaz."""
+    ilan = _load("stajbot.ilanlar")
+    n = ilan.mark([k for k in re.split(r"[\s,;]+", keys) if k], "gec" if skip else "basvuruldu")
+    typer.echo(f"{n} ilan işaretlendi.")
+
+
 def main() -> None:  # pragma: no cover - giriş noktası
     try:
         for stream in (sys.stdout, sys.stderr):

@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     # İş başvurusu profilleri için: "2026 mezunuyum", "son sınıf öğrencisiyim" gibi durum ve hedeflenen alanlar
     user_status: str = ""
     target_roles: str = ""
+    # İş alarmı maili gönderen alan adları (virgülle); bu maillerdeki ilanlar 'ilanlar' komutuyla listelenir
+    job_alert_senders: str = "kariyer.net"
     profile_path: Path = Path("data/profil.md")
 
     # Hedef şehirler (virgülle ayrılmış). Boşsa enums.TARGET_CITIES.

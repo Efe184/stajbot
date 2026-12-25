@@ -107,6 +107,8 @@ Claude Code ile yürütülen, site doğrulamalı gönderim turu (`tur-sec` → `
 | `compose (--company-id N \| --all-ready) [--no-llm] [--limit N]` | Başvuru taslağı üretir (göndermez) |
 | `send [--dry-run] [--force] [--limit N]` | Onaylı taslakları gönderir. `--force` yalnızca mesai saati kontrolünü aşar, limiti aşmaz |
 | `inbox` | IMAP'tan yeni mesajları alır ve şirketlere eşleştirir |
+| `ilanlar [--gun N] [--hepsi]` | İş alarmı maillerindeki (Kariyer.net) ilanları unvan ve şehir uyumuna göre listeler; siteye istek göndermez |
+| `ilan-isaretle KOD[,KOD] [--gec]` | İlanı başvuruldu / geçildi olarak işaretler |
 | `tur-sec AD [--limit N] [--gruplar K] [--filtre REGEX]` | Yeni tur için aday seçer ve ajan gruplarına böler (`data/turlar/AD/`); filtre ad, sektör, ilçe ve etiketlerde aranır |
 | `tur-uygula AD [--dahil ID,ID]` | Ajan çıktılarından taslak üretir; flag'lileri atlar, onaylamaz |
 | `tur-onayla AD [--haric ID,ID]` | Turun taslaklarını onaylar (kullanıcı onayından sonra) |

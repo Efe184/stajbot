@@ -187,3 +187,17 @@ Gönderim hafta içi 09:00–17:30 penceresinde, mailler arasında 2–6 dakika 
 | `data/turlar/<tur>/` | Turun aday, ajan çıktısı ve taslak dosyaları |
 | `data/turlar/haric.json` | Elle hariç tutulan şirket id'leri |
 | `stajbot/profiles/<profil>/` | Sözlük, şablon kuralları, şablonlar, LLM talimatı |
+
+
+## İş alarmı ilanları (Kariyer.net)
+
+Mail turlarından bağımsız ikinci kanal. Kullanıcı Kariyer.net'te hedef unvanlar ve şehir için **iş alarmı** kurar (bildirim adresi `MAIL_USER` ile aynı olmalı). Alarm mailleri gelen kutusu taramasında kaydedilir; ilanlar şöyle listelenir:
+
+```powershell
+.venv\Scripts\python -m stajbot inbox                       # gelen kutusunu tara
+.venv\Scripts\python -m stajbot ilanlar                     # son 14 günün ilanları; ★★ unvan uyumu, ★ hedef şehir
+.venv\Scripts\python -m stajbot ilan-isaretle a1b2c3,d4e5f6       # başvurdum
+.venv\Scripts\python -m stajbot ilan-isaretle a1b2c3 --gec        # ilgilenmiyorum
+```
+
+Kurallar: siteye otomatik istek gönderilmez, hesaba otomatik girilmez, başvuruyu kullanıcı kendi eliyle yapar. Komut yalnızca maildeki ilanları ayıklar ve sıralar. Başka bir sitenin alarmı için `.env` içindeki `JOB_ALERT_SENDERS` değerine alan adını ekle.
