@@ -19,6 +19,7 @@ from .. import services
 from ..enums import Actor, AppStatus, Direction, EventType, MailStatus, MatchMethod, Sentiment, ascii_fold
 from ..log import get_logger
 from ..models import Company, Contact, EmailMessage
+from ..profiles import get_profile
 from ..utils import GENERIC_EMAIL_DOMAINS, domain_of, now_utc
 
 log = get_logger(__name__)
@@ -36,10 +37,12 @@ PUBLIC_SUFFIXES: frozenset[str] = frozenset(
 )
 
 # Anahtar kelimeler ASCII'ye indirgenmiş (ascii_fold) ve kelime başında aranır; "kontenjan" -> "kontenjanımız" da sayılır.
+# Buradakiler her alanda geçerli ORTAK sözlüktür; alana özgü ekler etkin profilden gelir
+# (DomainProfile.reply_negative / reply_positive / reply_info) ve ``_sentiment_res`` içinde birleştirilir.
 NEGATIVE_KEYWORDS: tuple[str, ...] = (
     "maalesef", "uzgunuz", "uzgunum", "uygun degil", "uygun gorulme", "uygun bulunma", "uygun olmadigi", "kontenjan",
     "ileriki donem", "ilerleyen donem", "sonraki donem", "gelecek donem", "degerlendirilmemis", "degerlendirilememis",
-    "olumsuz", "su an icin", "su anda staj", "staj alimimiz yok", "stajyer alimimiz", "alim yapmiyoruz", "alim yapmamakta",
+    "olumsuz", "su an icin", "alim yapmiyoruz", "alim yapmamakta",
     "almiyoruz", "almamaktayiz", "almamaktadir", "kapali", "kapatilmis", "unfortunately", "regret", "not able", "no open",
     "no vacanc", "basarilar dileriz", "basarilar diler", "basarilar dilerim", "ne yazik ki", "mumkun degil",
     "mumkun olmamakta", "mumkun olmayacak", "olumlu sonuclanmamis", "kabul edilmemis", "kabul edilmedi", "edilmemis",
@@ -55,10 +58,10 @@ POSITIVE_KEYWORDS: tuple[str, ...] = (
     "baslayabilir", "ne zaman baslaya",
 )
 INFO_KEYWORDS: tuple[str, ...] = (
-    "belge", "transkript", "protokol", "form", "cv", "ozgecmis", "ekte", "iletebilir", "gonderebilir", "gonderir misiniz",
-    "paylasabilir", "doldur", "basvuru formu", "staj defteri", "sigorta", "okuldan", "okulunuzdan", "okulunuz", "kimlik",
-    "evrak", "bilgi verebilir", "bilgi verir misiniz", "detay", "hangi bolum", "kacinci sinif", "staj tarihleri",
-    "tarihleri", "suresi", "sureniz", "ne kadar sure", "kac gun", "kac hafta", "kac ay", "not ortalama", "gano",
+    "belge", "transkript", "form", "cv", "ozgecmis", "ekte", "iletebilir", "gonderebilir", "gonderir misiniz",
+    "paylasabilir", "doldur", "basvuru formu", "kimlik",
+    "evrak", "bilgi verebilir", "bilgi verir misiniz", "detay", "hangi bolum",
+    "tarihleri", "suresi", "sureniz", "ne kadar sure", "kac gun", "kac hafta", "kac ay",
     "hangi alan", "hangi teknoloji", "hangi dil",
 )
 # Nezaket kalıpları: duygu taşımaz, sayılmadan önce silinir ("görüşmek üzere" olumsuz mailde de geçer).
@@ -71,10 +74,21 @@ def _keyword_re(keywords: tuple[str, ...]) -> re.Pattern[str]:
     return re.compile(r"(?<![a-z0-9])(?:" + alts + ")")
 
 
-_NEG_RE = _keyword_re(NEGATIVE_KEYWORDS)
-_POS_RE = _keyword_re(POSITIVE_KEYWORDS)
-_INFO_RE = _keyword_re(INFO_KEYWORDS)
 _NEUTRAL_RE = _keyword_re(_NEUTRAL_PHRASES)
+_SENTIMENT_CACHE: dict[str, tuple[re.Pattern[str], re.Pattern[str], re.Pattern[str]]] = {}
+
+
+def _sentiment_res() -> tuple[re.Pattern[str], re.Pattern[str], re.Pattern[str]]:
+    """(olumsuz, olumlu, bilgi) desenleri: ortak sözlük + etkin alan profilinin ekleri."""
+    p = get_profile()
+    hit = _SENTIMENT_CACHE.get(p.name)
+    if hit is None:
+        hit = _SENTIMENT_CACHE[p.name] = (
+            _keyword_re(NEGATIVE_KEYWORDS + tuple(p.reply_negative)),
+            _keyword_re(POSITIVE_KEYWORDS + tuple(p.reply_positive)),
+            _keyword_re(INFO_KEYWORDS + tuple(p.reply_info)),
+        )
+    return hit
 
 # Otomatik yanıt (ofis dışı, tatil) tespiti — ascii_fold edilmiş metinde aranır.
 _AUTO_SUBJECT_RE = re.compile(
@@ -200,9 +214,10 @@ def guess_sentiment(text: str | None) -> Sentiment:
     if _AUTO_SUBJECT_RE.search(folded) or _AUTO_BODY_RE.search(folded[:600]):
         return Sentiment.unknown
     folded = _NEUTRAL_RE.sub(" ", folded)
-    neg = len(_NEG_RE.findall(folded))
-    pos = len(_POS_RE.findall(folded))
-    info = len(_INFO_RE.findall(folded))
+    neg_re, pos_re, info_re = _sentiment_res()
+    neg = len(neg_re.findall(folded))
+    pos = len(pos_re.findall(folded))
+    info = len(info_re.findall(folded))
     if neg and neg >= pos:
         return Sentiment.negative
     if pos and pos >= info:

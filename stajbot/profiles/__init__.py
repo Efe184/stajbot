@@ -95,6 +95,11 @@ class DomainProfile:
     posting_note: str = "sitesinde staj ilanı var"
     stack_label: str = "Şirketin kullandığı/andığı teknolojiler"
     default_template: str = "default"
+    # Gelen cevabın olumlu / olumsuz / bilgi isteği tahmini için alana özgü EK anahtar kelimeler
+    # (ascii_fold edilmiş, küçük harf). Ortak sözlük stajbot/mail/matcher.py içindedir.
+    reply_negative: tuple[str, ...] = ()
+    reply_positive: tuple[str, ...] = ()
+    reply_info: tuple[str, ...] = ()
     templates_dir: Path = field(default=Path())
 
     def __post_init__(self) -> None:

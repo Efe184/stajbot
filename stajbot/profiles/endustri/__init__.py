@@ -140,6 +140,23 @@ PROFILE = DomainProfile(
         r"|\b(?:is|surec|veri|maliyet|satis|strateji)\s*analist|\b(?:business|bi)\s*analyst|\bsupply\s*chain\s*specialist|\bdemand\s*planner"
     ),
     posting_label="Uygun iş ilanı var",
+    reply_negative=(
+        "pozisyon kapan", "pozisyon dol", "pozisyonumuz bulunm", "pozisyonumuz yok", "pozisyon bulunm", "pozisyonumuz olmadigi",
+        "kadro acigimiz", "kadromuz dolu", "baska bir aday", "baska adayla", "farkli bir aday", "diger aday",
+        "ilerleyemiyoruz", "devam edemiyoruz", "devam etmeme", "degerlendiremiyoruz", "degerlendiremedik",
+        "veri tabanimiza", "veritabanimiza", "aday havuzu", "havuzumuza", "uygun pozisyon oldugunda", "uygun bir pozisyon oldugunda",
+        "pozisyon acildiginda", "pozisyon olusmasi", "ihtiyac olusmasi", "ihtiyac dogmasi", "ileride degerlendir",
+        "position has been filled", "other candidates", "not moving forward", "not to proceed", "keep your resume",
+    ),
+    reply_positive=(
+        "on gorusme", "ik gorusmesi", "teknik gorusme", "yuz yuze", "vaka calismasi", "case study", "is teklif", "teklif",
+        "fabrikamiza", "tesisimize", "ise baslama", "ne zaman baslayabilir", "next step", "bir sonraki asama",
+    ),
+    reply_info=(
+        "ucret beklenti", "maas beklenti", "askerlik", "ikamet", "referans", "ingilizce seviye", "yabanci dil", "surucu belgesi",
+        "ehliyet", "vardiya", "seyahat engeli", "kariyer portali", "kariyer sayfamiz", "ilana basvur", "ilan uzerinden",
+        "kariyer.net", "linkedin uzerinden", "basvurunuzu su adresten", "is tecrube", "deneyim sure", "mezuniyet",
+    ),
     posting_note="kariyer sayfasında açık pozisyon / uygun ilan görünüyor",
     stack_label="Şirketin andığı yöntem, araç ve çalışma alanları",
 )

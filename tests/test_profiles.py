@@ -102,3 +102,24 @@ def test_endustri_prompt_and_posting(endustri):
     assert not website._has_posting("Stajyer alımı")
     c2 = Company(name="A", city="Bursa", has_internship_posting=True)
     assert any("Uygun iş ilanı" in ln for ln in scoring.explain(c2, []))
+
+
+def test_reply_sentiment_uses_profile_keywords(endustri):
+    from stajbot.enums import Sentiment
+    from stajbot.mail.matcher import guess_sentiment
+
+    assert guess_sentiment("Başvurunuz için teşekkür ederiz. Pozisyon kapanmıştır.") == Sentiment.negative
+    assert guess_sentiment("Özgeçmişinizi veri tabanımıza kaydettik, uygun pozisyon olduğunda dönüş yapacağız.") == Sentiment.negative
+    assert guess_sentiment("Sizinle bir ön görüşme yapmak isteriz, perşembe uygun musunuz?") == Sentiment.positive
+    assert guess_sentiment("Ücret beklentinizi ve askerlik durumunuzu iletir misiniz?") == Sentiment.info
+    assert guess_sentiment("Başvurularımızı kariyer portalımız üzerinden alıyoruz.") == Sentiment.info
+
+
+def test_reply_sentiment_internship_keywords_stay_in_bilgisayar():
+    from stajbot.enums import Sentiment
+    from stajbot.mail.matcher import guess_sentiment
+
+    assert guess_sentiment("Stajyer alımımız bu dönem yapılmayacaktır.") == Sentiment.negative
+    assert guess_sentiment("Staj defteri ve sigorta için okulunuzdan yazı gerekiyor.") == Sentiment.info
+    # iş başvurusuna özgü kalıplar staj profilinde sayılmaz
+    assert guess_sentiment("Askerlik durumunuz nedir?") == Sentiment.unknown

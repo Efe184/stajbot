@@ -102,6 +102,11 @@ PROFILE = DomainProfile(
         TemplateRule("corporate", pattern=r"\b(kurumsal|holding)\b", sizes=(SizeBucket.s201_1000, SizeBucket.s1000_plus), arge_center=True),
     ),
     subject="Uzun Dönem Staj Başvurusu - {name} [{code}]",
+    reply_negative=("su anda staj", "staj alimimiz yok", "stajyer alimimiz"),
+    reply_info=(
+        "staj defteri", "sigorta", "protokol", "okuldan", "okulunuzdan", "okulunuz", "kacinci sinif", "staj tarihleri",
+        "not ortalama", "gano",
+    ),
     system_prompt=make_system_prompt(
         "Sen bir bilgisayar mühendisliği öğrencisinin staj başvuru maili için tek bir paragraf yazan asistansın.",
         "Paragraf 'neden bu şirket' sorusuna cevap verir: şirketin verilen alanı, teknolojileri ya da açıklamasıyla "
